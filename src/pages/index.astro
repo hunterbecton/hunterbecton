@@ -1,0 +1,143 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/hunter-skyline.jpg';
+import Arrow from '../components/Arrow.astro';
+import { archive, featured } from '../data/projects';
+import Site from '../layouts/Site.astro';
+---
+
+<Site
+  title="Hunter Becton | Web developer and content marketer in Atlanta"
+  description="I build tools for developers and teach people how to use them. Explore Shaders, Flight Deck, Bones, and my earlier projects."
+>
+  <div class="intro columns">
+    <h1>Hunter Becton</h1>
+    <p>I’m a web developer and content marketer in Atlanta. Here are a few tools I’ve been building.</p>
+  </div>
+
+  <section id="work" class="columns" aria-label="Recent work">
+    {featured.map(({ slug, title, summary, cover }, index) => (
+      <a class="project" href={`/work/${slug}/`}>
+        <div class="cover" style={`view-transition-name: cover-${slug}`}>
+          <Image
+            src={cover.src}
+            alt=""
+            widths={[384, 512, 768, 1024, 1536]}
+            sizes="(max-width: 48rem) 93vw, (max-width: 112rem) 37.5vw, 685px"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'auto'}
+            quality={85}
+          />
+        </div>
+        <h2>{title} <Arrow /></h2>
+        <p>{summary}</p>
+      </a>
+    ))}
+  </section>
+
+  <section class="section archive" aria-labelledby="archive">
+    <h2 class="label" id="archive">Earlier work</h2>
+    <ul>
+      {archive.map(({ title, slug, summary }) => (
+        <li>
+          <a class="columns" href={`/work/${slug}/`}>
+            <h3>{title}</h3>
+            <p>{summary}</p>
+            <Arrow />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="about" class="section columns" aria-labelledby="bio">
+    <h2 class="label" id="bio">About</h2>
+    <div class="bio">
+      <p>I build tools for developers and teach people how to use them.</p>
+      <p>My work spans full-stack development, developer experience, and content marketing. Sometimes that means building a React component. Other days I’m writing the docs or filming a walkthrough.</p>
+    </div>
+    <Image
+      src={portrait}
+      alt="Hunter Becton in front of the Atlanta skyline"
+      widths={[384, 640, 960, 1280]}
+      sizes="(max-width: 48rem) 92vw, (max-width: 112rem) 30vw, 548px"
+    />
+  </section>
+</Site>
+
+<style>
+  .intro {
+    margin: clamp(4rem, 5.5vw, 7rem) 0 clamp(2.5rem, 4.45vw, 5rem);
+    align-items: last baseline;
+  }
+  h1 {
+    grid-column: span 2;
+    font-size: min(9.47vw, 10.7rem);
+    margin-left: -0.057em;
+    word-spacing: 0.05em;
+    line-height: 1;
+  }
+  .intro p {
+    font-size: clamp(1rem, 1.75vw, 1.875rem);
+    line-height: 1.23;
+    text-wrap: balance;
+  }
+  .cover { overflow: hidden; }
+  .cover img {
+    width: 100%;
+    aspect-ratio: 6 / 5;
+    object-fit: cover;
+  }
+  .project h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1rem 0 0.3rem;
+    font-size: clamp(1.4rem, 1.78vw, 2rem);
+  }
+  .project p, .archive p, .bio p + p { color: var(--muted); }
+  a:is(:hover, :focus-visible) :global(svg) { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .cover img { transition: transform 450ms cubic-bezier(.22,.68,.24,1); }
+    .project:is(:hover, :focus-visible) img { transform: scale(1.04); }
+  }
+  .archive h2 { margin-bottom: 2rem; }
+  li { border-bottom: 1px solid var(--rule); }
+  .archive a {
+    grid-template-columns: calc((100% - 2 * var(--gap)) / 3) 1fr auto;
+    align-items: center;
+    padding-block: 1.5rem;
+  }
+  h3, .bio p:first-child {
+    font-size: clamp(1.625rem, 2.3vw, 2.625rem);
+    letter-spacing: -0.035em;
+    font-weight: 490;
+    line-height: 1.12;
+  }
+  .bio p + p { margin-top: 1.5rem; }
+  .bio { padding-right: 1.25rem; }
+  #about img { width: 100%; }
+
+  @media (max-width: 48rem) {
+    .intro {
+      margin: 3rem 0 2rem;
+      gap: 1.25rem;
+    }
+    h1 {
+      grid-column: auto;
+      font-size: 13.5vw;
+    }
+    .intro p { max-width: 26em; font-size: 1.125rem; text-wrap: pretty; }
+    #work { row-gap: 2.75rem; }
+    .cover img { aspect-ratio: 3 / 2; }
+    .project h2 { margin-top: 0.875rem; }
+    .archive h2 { margin-bottom: 1rem; }
+    .archive a {
+      grid-template-columns: 1fr auto;
+      row-gap: 0.4rem;
+    }
+    .archive p { grid-row: 2; }
+    #about { gap: 2rem; }
+    .bio { padding-right: 0; }
+  }
+</style>

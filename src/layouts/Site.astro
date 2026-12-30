@@ -1,0 +1,119 @@
+---
+import { getImage } from 'astro:assets';
+import type { Project } from '../data/projects';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  artwork?: Project['cover'];
+  noindex?: boolean;
+}
+
+const { title, description, artwork, noindex } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const social = artwork
+  ? await getImage({ src: artwork.src, width: 1200, height: 630, format: 'jpg' })
+  : { src: '/social.jpg' };
+---
+
+<!doctype html>
+<html lang="en" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <link rel="preload" href="/AspektaVF.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hunter Becton" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(social.src, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={artwork?.alt ?? 'Hunter Becton and selected projects'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@hunterbecton" />
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        defer
+        src="https://admire-creative.hunterbecton.com/script.js"
+        data-site="OZYQRSVC"
+        data-included-domains="hunterbecton.com,www.hunterbecton.com"
+      ></script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="/" aria-label="Hunter Becton home">
+        <img src="/icon.svg" width="48" height="48" alt="" />
+      </a>
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 10;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.75rem;
+    background: var(--paper);
+  }
+  .skip:not(:focus) {
+    transform: translateY(-200%);
+  }
+  header, nav, nav a {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+    padding-block: clamp(1rem, 1.6vw, 2.25rem);
+  }
+  .brand img {
+    width: clamp(2.5rem, 3.6vw, 3.75rem);
+  }
+  nav {
+    gap: clamp(1.125rem, 2.35vw, 2.5rem);
+    font-size: clamp(1rem, 1.25vw, 1.25rem);
+    font-weight: 520;
+  }
+  nav a {
+    min-height: 44px;
+  }
+  nav a::before {
+    content: '';
+    width: 0.47em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    margin-right: 0.45em;
+    background: var(--accent);
+    opacity: 0;
+  }
+  nav a:first-child::before,
+  nav a:is(:focus-visible, :hover)::before {
+    opacity: 1;
+  }
+  nav:has(a:not(:first-child):is(:focus-visible, :hover)) a:first-child::before {
+    opacity: 0;
+  }
+</style>

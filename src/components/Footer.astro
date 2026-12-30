@@ -1,0 +1,87 @@
+---
+const email = 'hunter@hunterbecton.com';
+const profiles = [
+  ['Dribbble', 'https://dribbble.com/HunterBecton'],
+  ['LinkedIn', 'https://www.linkedin.com/in/huntergarrett/'],
+  ['X', 'https://twitter.com/HunterBecton'],
+  ['YouTube', 'https://youtube.com/skillthrive'],
+];
+---
+
+<footer class="section wrap" id="contact">
+  <h2 class="label">Contact</h2>
+  <div class="address">
+    <a href={`mailto:${email}`}>{email}</a>
+    <button hidden type="button" id="copy-email" data-email={email}>Copy email</button>
+    <span role="status"></span>
+  </div>
+  <div class="links">
+    <nav aria-label="Social profiles">
+      {profiles.map(([name, url]) => <a href={url}>{name}</a>)}
+    </nav>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#copy-email');
+  const address = button?.dataset.email;
+  const status = document.querySelector<HTMLElement>('.address [role="status"]');
+  if (button && address && status && navigator.clipboard?.writeText) {
+    button.hidden = false;
+    let timer: number;
+    button.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(address);
+        status.textContent = 'Email copied';
+      } catch {
+        status.textContent = 'Select the address to copy it manually.';
+      }
+      timer = window.setTimeout(() => { status.textContent = ''; }, 4000);
+    });
+  }
+</script>
+
+<style>
+  .address {
+    position: relative;
+    display: flex;
+    gap: 0.75rem 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: clamp(2rem, 5vw, 5rem) 0 5rem;
+  }
+  .address a {
+    font-weight: 520;
+    font-size: min(6.6vw, 6.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+  button {
+    background: none;
+    padding: 0;
+    min-height: 44px;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  [role='status'] {
+    position: absolute;
+    inset: calc(100% + 0.625rem) 0 auto;
+    color: var(--muted);
+  }
+  .links, nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.3rem;
+  }
+  .links {
+    justify-content: space-between;
+    border-top: 1px solid var(--rule);
+    padding-block: 1.2rem;
+  }
+  .links a { padding-block: 0.7rem; }
+  a:hover, button:hover { text-decoration: underline var(--accent) 2px; text-underline-offset: 0.17em; }
+</style>

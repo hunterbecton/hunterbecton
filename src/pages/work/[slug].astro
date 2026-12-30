@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import Arrow from '../../components/Arrow.astro';
+import { projects, type Project } from '../../data/projects';
+import Site from '../../layouts/Site.astro';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const { slug, title, summary, tools, description, role, started, cover, gallery, url } = project;
+---
+
+<Site title={`${title} | Hunter Becton`} description={summary} artwork={cover}>
+  <article>
+    <header class="columns">
+      <h1>{title}</h1>
+      <p>{summary}</p>
+    </header>
+    <Image
+      src={cover.src}
+      alt={cover.alt}
+      widths={[480, 768, 1120, 1536, 1920, 2560]}
+      sizes="(max-width: 112rem) 93vw, 1680px"
+      quality={85}
+      loading="eager"
+      fetchpriority="high"
+      style={`view-transition-name: cover-${slug}`}
+    />
+    <div class="details columns">
+      <dl>
+        {role && <div><dt>Role</dt><dd>{role}</dd></div>}
+        <div><dt>Tools</dt><dd>{tools}</dd></div>
+        {started && <div><dt>Started</dt><dd>{started}</dd></div>}
+      </dl>
+      <div class="story">
+        <p>{description}</p>
+        {url && <a class="link" href={url}>Visit {title} <Arrow /></a>}
+      </div>
+    </div>
+    {gallery?.map(({ src, alt }) => (
+      <a class="screenshot" href={src.src} aria-label={`Open full image of ${alt}`}>
+        <Image src={src} alt={alt} widths={[480, 768, 1120, 1536, 1920, 2560]}
+          sizes="(max-width: 112rem) 93vw, 1680px" quality={85} />
+      </a>
+    ))}
+  </article>
+  <nav class="section" aria-label="More work">
+    <a class="link" href="/#work">All work</a>
+    <a href={`/work/${next.slug}/`}>Next project <strong>{next.title}</strong> <Arrow /></a>
+  </nav>
+</Site>
+
+<style>
+  header, .details { margin-block: clamp(3rem, 5.5vw, 6rem); }
+  header { align-items: last baseline; }
+  h1 { grid-column: span 2; font-size: min(9.5vw, 11rem); margin-left: -0.055em; }
+  header p, .story {
+    font-size: clamp(1.375rem, 2.1vw, 2.5rem);
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+  }
+  img { width: 100%; }
+  .story { grid-column: span 2; max-width: 38em; }
+  dl > div + div { margin-top: 1rem; }
+  dt { color: var(--muted); }
+  .story a { display: inline-flex; gap: 0.5em; align-items: center; margin-top: 1.5rem; }
+  .screenshot { display: block; margin-top: var(--gap); cursor: zoom-in; }
+  nav, nav a { display: flex; align-items: center; gap: 0.8rem; }
+  nav { justify-content: space-between; flex-wrap: wrap; }
+  nav a { min-height: 44px; flex-wrap: wrap; }
+  strong { font-size: clamp(1.5rem, 3vw, 3rem); font-weight: 540; letter-spacing: -0.04em; }
+  a:hover :global(svg) { color: var(--accent); }
+
+  @media (max-width: 48rem) {
+    h1, .story { grid-column: auto; }
+    h1 { font-size: 15vw; }
+    header { margin-bottom: 2rem; }
+    .details { row-gap: 2rem; }
+    .story { grid-row: 1; }
+  }
+</style>
