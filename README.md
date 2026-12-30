@@ -1,34 +1,49 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Hunter Becton
 
-## Getting Started
+[Hunter's portfolio](https://www.hunterbecton.com/) builds to static HTML with Astro. The [architecture review](docs/architecture.md) explains the migration and how the two builds compare.
 
-First, run the development server:
+## Run the site
 
-```bash
+Use Node.js 24 and npm. If you use nvm, run `nvm use` in the project directory.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the URL Astro prints. The default is `http://localhost:4321`.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## Update a project
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+1. Put the cover and any screenshots in `src/assets/`.
+2. Import the images in [projects.ts](src/data/projects.ts). Add the project to `featured` or `archive` in display order.
+3. Choose a unique lowercase slug with hyphens. Keep it stable once you publish the page. The slug sets the address, such as `/work/flight-deck/`.
+4. Describe the image in `cover.alt`. Set `summary` for the homepage and `description` for the project page.
+5. Add the optional `url` when the project has a working public site. Until then, omit it to hide the external link.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Astro builds the project page, its social image, and the sitemap from the same entry. If you change the featured lineup, update [the homepage share image](public/social.jpg) and the [homepage test](tests/portfolio.spec.ts).
 
-## Learn More
+Edit the introduction and About section in [index.astro](src/pages/index.astro). Change the contact address and social profiles in [Footer.astro](src/components/Footer.astro).
 
-To learn more about Next.js, take a look at the following resources:
+## Check a change
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Install the Chromium test browser once per Playwright version.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+```sh
+npx playwright install chromium --only-shell
+npm run check
+npm test
+```
 
-## Deploy on Vercel
+`npm run check` checks Astro templates and TypeScript. `npm test` runs a production build and starts a temporary preview on port 4397. Playwright checks desktop and mobile layouts, links, metadata, keyboard access, the copy button, and 404s.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Preview and publish
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```sh
+npm run build
+npm run preview
+```
+
+For hosting, select the Astro or static site preset. Install development dependencies during the build, run `npm run build`, and publish `dist/`. Serve each directory's `index.html` and use `404.html` for missing pages. Remove any rewrite that sends all requests to the homepage.
+
+If you change the production domain, update [the canonical origin](astro.config.mjs), [robots.txt](public/robots.txt), the Fathom domain list in [Site.astro](src/layouts/Site.astro), and the expected origin in the tests.
