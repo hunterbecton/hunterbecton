@@ -4,7 +4,7 @@ The portfolio has no signed-in views, server actions, or per-visitor data. Each 
 
 ## What changed
 
-The comparison uses the production build at commit `9532a15` and the first Astro build of the new portfolio.
+The comparison uses the production build at commit `9532a15` and the Astro build with the dark project features.
 
 | Area | Previous site | Current site |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ The comparison uses the production build at commit `9532a15` and the first Astro
 | First-party script requests on the homepage | 7 | 0 |
 | Decoded external script bytes | 446,142 | 0 |
 | Inline script bytes | 5,072 | 415 |
-| Homepage HTML bytes, including inline scripts | 34,280 | 15,680 |
+| Homepage HTML bytes, including inline scripts | 34,280 | 13,521 |
 
 These measurements used fresh Chromium pages at 1360 × 850 against local production builds. They exclude Fathom. The browser reports these sizes after decompression. They do not measure load time. The HTML row already includes the inline scripts.
 

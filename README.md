@@ -18,12 +18,12 @@ Open the URL Astro prints. The default is `http://localhost:4321`.
 1. Put the cover and any screenshots in `src/assets/`.
 2. Import the images in [projects.ts](src/data/projects.ts). Add the project to `featured` or `archive` in display order.
 3. Choose a unique lowercase slug with hyphens. Keep it stable once you publish the page. The slug sets the address, such as `/work/flight-deck/`.
-4. Describe the image in `cover.alt`. Set `summary` for the homepage and `description` for the project page.
+4. Describe the image in `cover.alt`. Write a short `summary` and add each project paragraph to `story`. For featured work, write a `teaser` for the homepage.
 5. Add the optional `url` when the project has a working public site. Until then, omit it to hide the external link.
 
 Astro builds the project page, its social image, and the sitemap from the same entry. If you change the featured lineup, update [the homepage share image](public/social.jpg) and the [homepage test](tests/portfolio.spec.ts).
 
-Edit the introduction and About section in [index.astro](src/pages/index.astro). Change the contact address and social profiles in [Footer.astro](src/components/Footer.astro).
+Edit the introduction in [Site.astro](src/layouts/Site.astro) and the About section in [index.astro](src/pages/index.astro). Change the contact address and social profiles in [Footer.astro](src/components/Footer.astro).
 
 ## Check a change
 
