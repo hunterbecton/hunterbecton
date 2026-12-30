@@ -38,7 +38,8 @@ test('all published projects are reachable and have their own metadata', async (
     links.map(link => link.getAttribute('href')!),
   );
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect(paths.length).toBeGreaterThanOrEqual(6);
+  await expect(page.locator('.archive h3')).toHaveText(['Skillthrive', 'CodeSlider']);
+  expect(sitemap).not.toContain('/work/vidroad/');
   expect(new Set(paths).size).toBe(paths.length);
   for (const [index, path] of paths.entries()) {
     expect(sitemap).toContain(`<loc>${origin}${path}</loc>`);
@@ -101,8 +102,10 @@ test('the live links lead to the two confirmed sites', async ({ page }) => {
     await expect(page.getByRole('link', { name: /^Visit / }))
       .toHaveAttribute('href', `https://${host}?ref=hunterbecton`);
   }
-  await page.goto('/work/vidroad/');
-  await expect(page.getByRole('link', { name: /^Visit / })).toHaveCount(0);
+  for (const slug of ['shaders', 'flight-deck', 'bones']) {
+    await page.goto(`/work/${slug}/`);
+    await expect(page.getByRole('link', { name: /^Visit / })).toHaveCount(0);
+  }
 });
 
 test('copy reports success and explains what to do if the browser refuses', async ({ page }) => {

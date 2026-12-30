@@ -11,9 +11,6 @@ import editor from '../assets/projects/skillthrive-4-v2.jpg';
 import codeSlider from '../assets/projects/codeslider-1.jpg';
 import preview from '../assets/projects/codeslider-2.jpg';
 import theme from '../assets/projects/codeslider-3.jpg';
-import vidroad from '../assets/projects/vidroad-1.jpg';
-import blog from '../assets/projects/vidroad-2.jpg';
-import services from '../assets/projects/vidroad-3.jpg';
 
 interface Artwork {
   src: ImageMetadata;
@@ -106,22 +103,6 @@ export const archive: Project[] = [
     gallery: [
       { src: preview, alt: 'Video preview of a code transition in CodeSlider' },
       { src: theme, alt: 'CSS snippet in a purple editor theme' },
-    ],
-  },
-  {
-    slug: 'vidroad',
-    title: 'Vidroad',
-    summary: 'On-demand video production for software companies',
-    story: [
-      'Vidroad helped software teams show their products in action. My work focused on video marketing, from product walkthroughs to educational content.',
-    ],
-    tools: 'After Effects, Premiere',
-    role: 'Video marketing',
-    started: 2023,
-    cover: { src: vidroad, alt: 'Vidroad homepage with a product video' },
-    gallery: [
-      { src: blog, alt: 'Vidroad articles about video marketing' },
-      { src: services, alt: 'Overview of video production services' },
     ],
   },
 ];
