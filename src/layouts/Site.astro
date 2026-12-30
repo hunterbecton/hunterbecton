@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { title, description, artwork, noindex } = Astro.props;
+const home = Astro.url.pathname === '/';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const social = artwork
   ? await getImage({ src: artwork.src, width: 1200, height: 630, format: 'jpg' })
@@ -23,6 +24,7 @@ const social = artwork
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121110" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -53,9 +55,12 @@ const social = artwork
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
-      <a class="brand" href="/" aria-label="Hunter Becton home">
-        <img src="/icon.svg" width="48" height="48" alt="" />
-      </a>
+      {home ? (
+        <h1 class="brand">Hunter Becton</h1>
+      ) : (
+        <a class="brand" href="/" aria-label="Hunter Becton home">Hunter Becton</a>
+      )}
+      <p>I’m a web developer and content marketer in Atlanta. I build tools for developers.</p>
       <nav aria-label="Main">
         <a href="/#work">Work</a>
         <a href="/#about">About</a>
@@ -81,39 +86,66 @@ const social = artwork
   .skip:not(:focus) {
     transform: translateY(-200%);
   }
-  header, nav, nav a {
-    display: flex;
-    align-items: center;
-  }
   header {
-    justify-content: space-between;
-    padding-block: clamp(1rem, 1.6vw, 2.25rem);
+    display: grid;
+    grid-template-columns: var(--copy-width) 1fr auto;
+    align-items: baseline;
+    padding-block: clamp(1.5rem, 2.94vw, 3.5rem) clamp(2rem, 4.12vw, 5rem);
+    border-bottom: 1px solid var(--rule);
   }
-  .brand img {
-    width: clamp(2.5rem, 3.6vw, 3.75rem);
+  .brand {
+    justify-self: start;
+    font-size: clamp(1.5rem, 2.21vw, 2.5rem);
+    font-weight: 550;
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+  }
+  header p {
+    max-width: 21em;
+    padding-right: 1em;
+    color: var(--muted);
+    text-wrap: balance;
   }
   nav {
-    gap: clamp(1.125rem, 2.35vw, 2.5rem);
-    font-size: clamp(1rem, 1.25vw, 1.25rem);
-    font-weight: 520;
+    display: flex;
+    gap: clamp(1rem, 2.65vw, 3rem);
   }
   nav a {
-    min-height: 44px;
+    position: relative;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
   }
   nav a::before {
     content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.45em);
+    transform: translateY(-50%);
     width: 0.47em;
     aspect-ratio: 1;
     border-radius: 50%;
-    margin-right: 0.45em;
     background: var(--accent);
     opacity: 0;
   }
-  nav a:first-child::before,
+  nav:not(:has(a:hover, a:focus-visible)) a:first-child::before,
   nav a:is(:focus-visible, :hover)::before {
     opacity: 1;
   }
-  nav:has(a:not(:first-child):is(:focus-visible, :hover)) a:first-child::before {
-    opacity: 0;
+  @media (max-width: 65rem) {
+    header {
+      grid-template-columns: 1fr auto;
+      row-gap: 1.5rem;
+    }
+    header p { grid-row: 2; grid-column: 1 / -1; padding: 0; }
+  }
+  @media (max-width: 48rem) {
+    .brand { font-size: clamp(1.25rem, 5.4vw, 1.625rem); }
+    nav { font-size: 0.9375rem; }
+    nav a::before { right: calc(100% + 0.28em); }
+    header:has(a.brand) p { display: none; }
+  }
+  @media (max-width: 22rem) {
+    header { grid-template-columns: 1fr; }
+    nav { justify-content: space-between; padding-left: 0.75rem; }
   }
 </style>

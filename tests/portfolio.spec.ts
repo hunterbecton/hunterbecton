@@ -54,6 +54,27 @@ test('all published projects are reachable and have their own metadata', async (
   }
 });
 
+test('each feature has a story and a clickable cover', async ({ page }) => {
+  await page.goto('/');
+  const features = page.getByRole('region', { name: 'Recent work' }).getByRole('article');
+  await expect(features).toHaveCount(3);
+  for (const feature of await features.all()) {
+    const title = await feature.getByRole('heading').innerText();
+    await expect(feature.locator('p')).not.toBeEmpty();
+    const link = feature.getByRole('link', { name: `View project ${title}` });
+    const path = await link.getAttribute('href');
+    await feature.getByRole('img').scrollIntoViewIfNeeded();
+    const cover = await feature.getByRole('img').boundingBox();
+    if (!cover) throw new Error(`Missing cover for ${title}`);
+    await page.mouse.click(cover.x + cover.width / 2, cover.y + cover.height / 2);
+    await expect(page).toHaveURL(path!);
+    await expect(page.locator('h1')).toHaveText(title);
+    await expect(page.locator('article .story p').first()).not.toBeEmpty();
+    await page.getByRole('link', { name: 'All work' }).click();
+    await expect(page).toHaveURL('/#work');
+  }
+});
+
 test.describe('progressive enhancement', () => {
   test.use({ javaScriptEnabled: false });
 

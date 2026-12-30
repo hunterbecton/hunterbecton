@@ -17,13 +17,13 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
-const { slug, title, summary, tools, description, role, started, cover, gallery, url } = project;
+const { slug, title, summary, tools, story, role, started, cover, gallery, url } = project;
 ---
 
 <Site title={`${title} | Hunter Becton`} description={summary} artwork={cover}>
   <article>
     <header class="columns">
-      <h1>{title}</h1>
+      <h1 class="display">{title}</h1>
       <p>{summary}</p>
     </header>
     <Image
@@ -43,7 +43,7 @@ const { slug, title, summary, tools, description, role, started, cover, gallery,
         {started && <div><dt>Started</dt><dd>{started}</dd></div>}
       </dl>
       <div class="story">
-        <p>{description}</p>
+        {story.map((paragraph) => <p>{paragraph}</p>)}
         {url && <a class="link" href={url}>Visit {title} <Arrow /></a>}
       </div>
     </div>
@@ -63,16 +63,17 @@ const { slug, title, summary, tools, description, role, started, cover, gallery,
 <style>
   header, .details { margin-block: clamp(3rem, 5.5vw, 6rem); }
   header { align-items: last baseline; }
-  h1 { grid-column: span 2; font-size: min(9.5vw, 11rem); margin-left: -0.055em; }
+  header p { color: var(--muted); }
   header p, .story {
     font-size: clamp(1.375rem, 2.1vw, 2.5rem);
     line-height: 1.28;
     letter-spacing: -0.025em;
   }
   img { width: 100%; }
-  .story { grid-column: span 2; max-width: 38em; }
+  .story { max-width: 32em; }
+  .story p + p { margin-top: 1em; }
   dl > div + div { margin-top: 1rem; }
-  dt { color: var(--muted); }
+  dt { color: var(--accent); }
   .story a { display: inline-flex; gap: 0.5em; align-items: center; margin-top: 1.5rem; }
   .screenshot { display: block; margin-top: var(--gap); cursor: zoom-in; }
   nav, nav a { display: flex; align-items: center; gap: 0.8rem; }
@@ -82,8 +83,7 @@ const { slug, title, summary, tools, description, role, started, cover, gallery,
   a:hover :global(svg) { color: var(--accent); }
 
   @media (max-width: 48rem) {
-    h1, .story { grid-column: auto; }
-    h1 { font-size: 15vw; }
+    header { row-gap: 1rem; }
     header { margin-bottom: 2rem; }
     .details { row-gap: 2rem; }
     .story { grid-row: 1; }

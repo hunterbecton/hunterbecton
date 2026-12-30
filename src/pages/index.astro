@@ -10,28 +10,27 @@ import Site from '../layouts/Site.astro';
   title="Hunter Becton | Web developer and content marketer in Atlanta"
   description="I build tools for developers and teach people how to use them. Explore Shaders, Flight Deck, Bones, and my earlier projects."
 >
-  <div class="intro columns">
-    <h1>Hunter Becton</h1>
-    <p>I’m a web developer and content marketer in Atlanta. Here are a few tools I’ve been building.</p>
-  </div>
-
-  <section id="work" class="columns" aria-label="Recent work">
-    {featured.map(({ slug, title, summary, cover }, index) => (
-      <a class="project" href={`/work/${slug}/`}>
+  <section id="work" aria-label="Recent work">
+    {featured.map(({ slug, title, teaser, cover }, index) => (
+      <article class="project columns" aria-labelledby={slug}>
+        <div class="story">
+          <span class="label" aria-hidden="true">({String(index + 1).padStart(2, '0')})</span>
+          <h2 class="display" id={slug}>{title}</h2>
+          <p>{teaser}</p>
+          <a href={`/work/${slug}/`} aria-label={`View project ${title}`}>View project <Arrow /></a>
+        </div>
         <div class="cover" style={`view-transition-name: cover-${slug}`}>
           <Image
             src={cover.src}
-            alt=""
-            widths={[384, 512, 768, 1024, 1536]}
-            sizes="(max-width: 48rem) 93vw, (max-width: 112rem) 37.5vw, 685px"
+            alt={cover.alt}
+            widths={[384, 512, 768, 1024, 1280, 1536]}
+            sizes="(max-width: 48rem) 91vw, (max-width: 116rem) 53vw, 971px"
             loading={index === 0 ? 'eager' : 'lazy'}
             fetchpriority={index === 0 ? 'high' : 'auto'}
             quality={85}
           />
         </div>
-        <h2>{title} <Arrow /></h2>
-        <p>{summary}</p>
-      </a>
+      </article>
     ))}
   </section>
 
@@ -51,93 +50,103 @@ import Site from '../layouts/Site.astro';
   </section>
 
   <section id="about" class="section columns" aria-labelledby="bio">
-    <h2 class="label" id="bio">About</h2>
     <div class="bio">
+      <h2 class="label" id="bio">About</h2>
       <p>I build tools for developers and teach people how to use them.</p>
       <p>My work spans full-stack development, developer experience, and content marketing. Sometimes that means building a React component. Other days I’m writing the docs or filming a walkthrough.</p>
     </div>
     <Image
       src={portrait}
       alt="Hunter Becton in front of the Atlanta skyline"
-      widths={[384, 640, 960, 1280]}
-      sizes="(max-width: 48rem) 92vw, (max-width: 112rem) 30vw, 548px"
+      widths={[384, 640, 960, 1280, 1920]}
+      sizes="(max-width: 48rem) 91vw, (max-width: 116rem) 53vw, 971px"
     />
   </section>
 </Site>
 
 <style>
-  .intro {
-    margin: clamp(4rem, 5.5vw, 7rem) 0 clamp(2.5rem, 4.45vw, 5rem);
-    align-items: last baseline;
+  .project {
+    position: relative;
+    padding-block: var(--gap);
+    border-bottom: 1px solid var(--rule);
   }
-  h1 {
-    grid-column: span 2;
-    font-size: min(9.47vw, 10.7rem);
-    margin-left: -0.057em;
-    word-spacing: 0.05em;
-    line-height: 1;
+  .story {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: var(--gap);
   }
-  .intro p {
-    font-size: clamp(1rem, 1.75vw, 1.875rem);
-    line-height: 1.23;
+  .story .label {
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .story h2 {
+    margin-block: clamp(0.875rem, 1.62vw, 2rem) clamp(1rem, 1.76vw, 2rem);
+  }
+  .story p, .bio p + p {
+    font-size: clamp(1.0625rem, 1.62vw, 1.875rem);
+    color: var(--muted);
+    letter-spacing: -0.02em;
+    line-height: 1.37;
     text-wrap: balance;
+    max-width: 18em;
+  }
+  .story a {
+    display: inline-flex;
+    gap: 0.65em;
+    align-items: center;
+    margin-top: auto;
+    padding-block: 1.5rem 2px;
+    font-size: clamp(1rem, 1.325vw, 1.5rem);
+    font-weight: 480;
+  }
+  .story a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .story a :global(svg) { width: 1em; height: 1em; }
+  .project:is(:hover, :focus-within) a, .archive a:is(:hover, :focus-visible) :global(svg) {
+    color: var(--accent);
   }
   .cover { overflow: hidden; }
   .cover img {
     width: 100%;
-    aspect-ratio: 6 / 5;
+    height: 100%;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
   }
-  .project h2 {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 1rem 0 0.3rem;
-    font-size: clamp(1.4rem, 1.78vw, 2rem);
-  }
-  .project p, .archive p, .bio p + p { color: var(--muted); }
-  a:is(:hover, :focus-visible) :global(svg) { color: var(--accent); }
   @media (prefers-reduced-motion: no-preference) {
     .cover img { transition: transform 450ms cubic-bezier(.22,.68,.24,1); }
-    .project:is(:hover, :focus-visible) img { transform: scale(1.04); }
+    .project:is(:hover, :focus-within) img { transform: scale(1.03); }
   }
-  .archive h2 { margin-bottom: 2rem; }
+  .archive { border: 0; padding-top: 0; }
+  .archive h2 { margin-bottom: 1.25rem; }
   li { border-bottom: 1px solid var(--rule); }
   .archive a {
-    grid-template-columns: calc((100% - 2 * var(--gap)) / 3) 1fr auto;
+    grid-template-columns: var(--copy-width) 1fr auto;
     align-items: center;
-    padding-block: 1.5rem;
+    padding-block: 1.6rem;
   }
-  h3, .bio p:first-child {
-    font-size: clamp(1.625rem, 2.3vw, 2.625rem);
+  .archive p { color: var(--muted); padding-right: 1rem; }
+  h3, .bio p:first-of-type {
+    font-size: clamp(1.75rem, 2.8vw, 3.25rem);
     letter-spacing: -0.035em;
-    font-weight: 490;
+    font-weight: 480;
     line-height: 1.12;
   }
-  .bio p + p { margin-top: 1.5rem; }
-  .bio { padding-right: 1.25rem; }
+  .bio { padding-right: var(--gap); }
+  .bio p:first-of-type { max-width: 11.5em; margin-block: 1.5rem; }
   #about img { width: 100%; }
 
   @media (max-width: 48rem) {
-    .intro {
-      margin: 3rem 0 2rem;
-      gap: 1.25rem;
-    }
-    h1 {
-      grid-column: auto;
-      font-size: 13.5vw;
-    }
-    .intro p { max-width: 26em; font-size: 1.125rem; text-wrap: pretty; }
-    #work { row-gap: 2.75rem; }
-    .cover img { aspect-ratio: 3 / 2; }
-    .project h2 { margin-top: 0.875rem; }
-    .archive h2 { margin-bottom: 1rem; }
-    .archive a {
-      grid-template-columns: 1fr auto;
-      row-gap: 0.4rem;
-    }
-    .archive p { grid-row: 2; }
-    #about { gap: 2rem; }
-    .bio { padding-right: 0; }
+    .project { padding-block: 2rem; }
+    .story, .bio { padding-right: 0; }
+    .story p, .bio p + p { max-width: 26em; font-size: 1.125rem; text-wrap: pretty; }
+    .story a { padding-top: 1.25rem; }
+    .archive a { grid-template-columns: 1fr auto; row-gap: 0.4rem; }
+    .archive p { grid-row: 2; padding-right: 0; }
+    .bio p:first-of-type { max-width: 17em; }
   }
 </style>
