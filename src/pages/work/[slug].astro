@@ -1,0 +1,73 @@
+---
+import Arrow from '../../components/Arrow.astro';
+import Stage from '../../components/Stage.astro';
+import { projects } from '../../data/projects';
+import Site from '../../layouts/Site.astro';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: (typeof projects)[number];
+  next: (typeof projects)[number];
+}
+
+const { project, next } = Astro.props;
+const { title, summary, tools, story, role, started, url } = project;
+const social = { src: `/social/${project.slug}.jpg`, alt: title };
+const field = (name: string) => import.meta.env.DEV ? `${project.slug}.${name}` : undefined;
+---
+
+<Site title={`${title} | Hunter Becton`} description={summary} social={social} stage>
+  <Stage project={project} />
+  <article class="details columns wrap">
+    <dl>
+      {role && <div><dt>Role</dt><dd data-copy={field('role')}>{role}</dd></div>}
+      <div><dt>Tools</dt><dd data-copy={field('tools')}>{tools}</dd></div>
+      {started && <div><dt>Started</dt><dd data-copy={field('started')}>{started}</dd></div>}
+    </dl>
+    <div class="story">
+      {story.map((paragraph, index) => <p data-copy={field(`story.${index}`)}>{paragraph}</p>)}
+      {url && (
+        <a class="link" href={url} target="_blank" rel="noopener" aria-description="Opens in a new tab">
+          <span class="sweep">Visit {title}</span> <Arrow />
+        </a>
+      )}
+    </div>
+  </article>
+  <nav class="section wrap" aria-label="More work">
+    <a class="link" href="/#work"><span class="sweep">All work</span></a>
+    <a class="next" href={`/work/${next.slug}/`} data-cursor="View">
+      Next project <strong class="title"><span class="sweep" data-copy={import.meta.env.DEV ? `${next.slug}.title` : undefined}>{next.title}</span> <Arrow /></strong>
+    </a>
+  </nav>
+</Site>
+
+<style>
+  .details { color: var(--text); margin-block: clamp(3rem, 5.5vw, 6rem); }
+  .story {
+    max-width: 32em;
+    font-size: clamp(1.375rem, 2.1vw, 2.5rem);
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+  }
+  .story p + p { margin-top: 1em; }
+  dl > div + div { margin-top: 1rem; }
+  dt { color: var(--muted); }
+  .story a { display: inline-flex; gap: 0.5em; align-items: center; margin-top: 1.5rem; }
+  nav, nav a { display: flex; align-items: center; gap: 0.8rem; }
+  nav { color: var(--secondary); justify-content: space-between; flex-wrap: wrap; }
+  nav a { min-height: 44px; flex-wrap: wrap; }
+  nav .next { align-items: baseline; }
+  .next strong { display: inline-flex; align-items: center; gap: 0.8rem; color: var(--ink); white-space: nowrap; }
+
+  @media (max-width: 48rem) {
+    .details { row-gap: 2rem; }
+    .story { grid-row: 1; }
+    .next strong { font-size: clamp(1.75rem, 9vw, 2.125rem); }
+  }
+</style>

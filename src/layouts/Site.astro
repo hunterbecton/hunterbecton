@@ -1,0 +1,150 @@
+---
+import Cursor from '../components/Cursor.astro';
+import Footer from '../components/Footer.astro';
+import Logo from '../components/Logo.astro';
+import { featured } from '../data/projects';
+import CopyEditor from '../editor/CopyEditor.astro';
+import { lampKey } from '../scripts/lamp-session';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Link preview, 1200 by 630. */
+  social?: { src: string; alt: string };
+  noindex?: boolean;
+  /** The page opens with a stage. The header lies over it. */
+  stage?: boolean;
+}
+
+const { title, description, social = { src: '/social.jpg', alt: 'Hunter Becton' }, noindex, stage } = Astro.props;
+const home = Astro.url.pathname === '/';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121110" />
+    <!-- Set the SVG fill before the browser can paint the header. -->
+    <script is:inline define:vars={{ lampKey }}>
+      try {
+        const start = Number(sessionStorage.getItem(lampKey));
+        if (Number.isFinite(start) && start > 0) document.documentElement.setAttribute('data-lamp-on', '');
+      } catch {}
+    </script>
+    <!-- Both pages must opt in before the browser starts the transition. -->
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <link rel="preload" href="/AspektaVF.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hunter Becton" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(social.src, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={social.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@hunterbecton" />
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        defer
+        src="https://admire-creative.hunterbecton.com/script.js"
+        data-site="OZYQRSVC"
+        data-included-domains="hunterbecton.com,www.hunterbecton.com"
+      ></script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={['wrap', { over: stage, home }]} style={home ? `--steps: ${featured.length - 1}` : undefined}>
+      <div class="bar">
+        {home ? (
+          <h1 class="lamp-mark" aria-label="Hunter Becton"><Logo /></h1>
+        ) : (
+          <a class="lamp-mark" href="/" aria-label="Hunter Becton home"><Logo /></a>
+        )}
+        <nav aria-label="Main">
+          <a href="/#work"><span class="sweep">Work</span></a>
+          <a href="/#about"><span class="sweep">About</span></a>
+          <a href="#contact"><span class="sweep">Contact</span></a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <Cursor />
+    {import.meta.env.DEV && <CopyEditor />}
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 10;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.75rem;
+    background: var(--paper);
+  }
+  .skip:not(:focus) {
+    transform: translateY(-200%);
+  }
+  header {
+    padding-block: clamp(1.5rem, 2.94vw, 3.5rem) 0;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem 0.75rem;
+  }
+  nav {
+    display: flex;
+    color: var(--text);
+    gap: clamp(1rem, 2.65vw, 3rem);
+  }
+  nav a {
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
+  }
+  /* The header stays with the light, then leaves with it. */
+  header.over {
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+  .over .bar {
+    position: sticky;
+    top: clamp(1.5rem, 2.94vw, 3.5rem);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Give the bar exactly the same travel as the sticky canvas, even before scripts load. */
+    header.home::after {
+      content: '';
+      display: block;
+      height: calc(100svh + var(--hold) + var(--steps) * (var(--slot) + var(--hold)) - 100lvh);
+    }
+  }
+  .over .bar > * { pointer-events: auto; }
+  @media (max-width: 48rem) {
+    nav { font-size: 0.9375rem; gap: clamp(0.75rem, 3.4vw, 1.25rem); }
+  }
+</style>

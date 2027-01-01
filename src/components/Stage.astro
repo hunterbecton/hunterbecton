@@ -1,0 +1,192 @@
+---
+import { featured, projects, type Project } from '../data/projects';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  /** A single project on its own page, or the featured list on the homepage. */
+  project?: Project;
+}
+
+const { project } = Astro.props;
+const page = !!project;
+const panels = project ? [project] : featured;
+const Stage = page ? 'header' : 'section';
+const Panel = page ? 'div' : 'article';
+const Heading = page ? 'h1' : 'h2';
+const dev = import.meta.env.DEV;
+---
+
+<Stage id={page ? undefined : 'work'} class:list={['stage', { page }]} aria-label={page ? undefined : 'Recent work'}>
+  <div class="light" aria-hidden="true"><canvas></canvas></div>
+  {panels.map(({ slug, title, summary, light }, index) => {
+    const [dark, , main, pale] = light.colors;
+    const below = page ? dark : panels[index + 1]?.light.colors[0] ?? 'var(--paper)';
+    return (
+      <Panel
+        class="panel"
+        aria-labelledby={page ? undefined : slug}
+        data-settings={JSON.stringify(light)}
+        data-place={projects.findIndex((item) => item.slug === slug)}
+        style={`--dark: ${dark}; --main: ${main}; --pale: ${pale}; --below: ${below}`}
+      >
+        <div class="story">
+          <div class="copy">
+            <Heading class="display" id={slug} style={`view-transition-name: title-${slug}`}
+              data-copy={dev ? `${slug}.title` : undefined}>{title}</Heading>
+            <p class="lead" data-copy={dev ? `${slug}.summary` : undefined}>{summary}</p>
+            {!page && (
+              <a href={`/work/${slug}/`} aria-label={`View project ${title}`} data-cursor="View">
+                <span class="sweep">View project</span> <Arrow />
+              </a>
+            )}
+          </div>
+        </div>
+      </Panel>
+    );
+  })}
+</Stage>
+
+{!page && (
+  <script is:inline>
+    // WebKit can wait for the deferred bundles to restore scroll. Give this history
+    // entry a head start on reload without taking over normal link or Back navigation.
+    {
+      const work = document.getElementById('work');
+      const top = history.state?.workScroll;
+      if (top > 0 && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+        scrollTo({ top, behavior: 'instant' });
+      }
+      addEventListener('pagehide', () => {
+        const workScroll = scrollY < work.offsetHeight ? scrollY : 0;
+        if (workScroll || history.state?.workScroll) {
+          history.replaceState({ ...history.state, workScroll }, '');
+        }
+      });
+    }
+  </script>
+)}
+
+<script>
+  import { startLight } from '../scripts/light';
+
+  startLight(document.querySelector('.stage')!, document.querySelector('body > header')!);
+</script>
+
+<style>
+  .stage {
+    --screen: 100svh;
+    --sink: 14svh;
+    position: relative;
+  }
+  .page {
+    --screen: max(78svh, 24rem);
+    --hold: 0px;
+    /* The light on a project page ends at a clean edge, so its gradient does too. */
+    --sink: 0px;
+  }
+
+  /* One light stays behind every project. The gradients show until it starts, or if it can't. */
+  .light {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+  }
+  .light canvas, .light::before {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+  }
+  /* On a restored scroll the previous panel can still occupy the space above
+     the text slot. Shade that space until the full-screen light covers it. */
+  @media (prefers-reduced-motion: no-preference) {
+    #work .light::before {
+      content: '';
+      background: linear-gradient(var(--paper) calc(var(--screen) - var(--slot)), transparent 65svh);
+    }
+  }
+  .light canvas {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    opacity: 0;
+  }
+  .page .light canvas { height: var(--screen); }
+  [data-light='moving'] .light canvas {
+    opacity: 1;
+    transition: opacity 600ms;
+  }
+
+  .panel {
+    position: relative;
+    height: calc(var(--slot) + var(--hold));
+    /* The bottom sinks into whatever comes next, so no edge shows between projects. */
+    background:
+      linear-gradient(to top, var(--below), color-mix(in srgb, var(--below) 45%, transparent) var(--sink), transparent calc(var(--sink) * 2.5)),
+      linear-gradient(var(--dark) 2rem, transparent max(12rem, 35svh)),
+      linear-gradient(62deg, var(--dark) 42%, var(--main) 72%, var(--pale) 88%, var(--main));
+  }
+  .light + .panel {
+    height: calc(var(--screen) + var(--hold));
+    padding-top: calc(var(--screen) - var(--slot));
+  }
+  .panel > :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .story, .panel::before {
+    position: sticky;
+    top: calc(var(--screen) - var(--slot));
+    height: var(--slot);
+  }
+  .story {
+    display: flex;
+    align-items: end;
+    padding: 0 max(var(--outer), (100% - 105rem) / 2) clamp(1.5rem, 3.7vw, 4rem);
+  }
+  [data-light] .story, .story:focus-within { z-index: 2; }
+  .copy { position: relative; }
+  .copy p {
+    color: var(--text);
+    max-width: 23em;
+    margin-top: clamp(0.75rem, 1.5vw, 1.75rem);
+  }
+  a {
+    display: inline-flex;
+    gap: 0.6em;
+    align-items: center;
+    margin-top: clamp(1rem, 2vw, 2.5rem);
+    padding-block: 0.4rem;
+    font-size: clamp(1rem, 1.325vw, 1.5rem);
+    font-weight: 500;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  a :global(svg) { width: 0.85em; height: 0.85em; }
+  .copy:hover a { color: var(--ink); }
+
+  @media (max-width: 56rem) {
+    /* Keep the fallback shade behind the blended text, in the same grid cell. */
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .panel::before, .story { grid-area: 1 / 1; }
+    .panel::before {
+      content: '';
+      background: linear-gradient(transparent, var(--dark) 65%, var(--below));
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage .panel {
+      height: var(--screen);
+      padding-top: calc(var(--screen) - var(--slot));
+    }
+  }
+</style>

@@ -1,0 +1,61 @@
+{
+  "site": {
+    "archive": "Earlier work",
+    "about": "About",
+    "headline": "I design and build tools for developers",
+    "bio": "I'm a design engineer at Commerce, where I help our merchants build storefronts their customers love. In my free time, I enjoy building developer tools like Shaders, Bones, and Flight Deck.",
+    "contact": "Contact",
+    "email": "hunter@hunterbecton.com"
+  },
+  "projects": {
+    "shaders": {
+      "title": "Shaders",
+      "summary": "React library for TSL and WebGPU shaders",
+      "story": [
+        "I started experimenting with shaders again after discovering the Three.js Shader Language (TSL), since it made shaders much more approachable than GLSL.",
+        "Eventually, I set out to build a React library that would make shaders even more accessible. I did this by focusing on making the API simple enough to use without knowing TSL, flexible enough to compose complex effects, and easy for coding agents to extend."
+      ],
+      "tools": "React, WebGPU, Three.js TSL"
+    },
+    "flight-deck": {
+      "title": "Flight Deck",
+      "summary": "Toolkit for coding with agents",
+      "story": [
+        "I had no idea how AI would redefine my day-to-day work by the end of 2026. Early in the year, I started using skills from other authors. Some things stuck with me, but others didn't feel like they fit how I work.",
+        "That's why I set out to build Flight Deck. My goal was to take everything I enjoyed from these authors, combine it with my own skills and workflows, and build automations to tackle small tasks that had been sitting in my backlog."
+      ],
+      "tools": "Claude, Linear, GitHub"
+    },
+    "bones": {
+      "title": "Bones",
+      "summary": "CSS-only skeleton library",
+      "story": [
+        "I was tired of creating and managing separate loading skeleton components because the code felt repetitive and kept falling out of sync with the main component.",
+        "Bones aims to solve this by allowing users to add data attributes to their existing components and letting our CSS handle the rest."
+      ],
+      "tools": "CSS, HTML"
+    },
+    "skillthrive": {
+      "title": "Skillthrive",
+      "summary": "Code challenges for web developers",
+      "story": [
+        "Skillthrive started as a design YouTube channel in 2018. I soon started posting more videos on web development, and my channel began to grow.",
+        "As part of my tutorials, I provided users with a Figma file to use as a starting point. Eventually, this idea caught on, and I scaled it to the website."
+      ],
+      "tools": "Next.js, Supabase",
+      "role": "Design and development",
+      "started": 2020
+    },
+    "codeslider": {
+      "title": "CodeSlider",
+      "summary": "Animated code snippets",
+      "story": [
+        "I created CodeSlider out of necessity after I got tired of manually creating animated code videos for my tutorials.",
+        "The solution was to have users add slides for each step of the code change they want to animate. CodeSlider then uses a diffing algorithm and Remotion to animate the code changes between each state."
+      ],
+      "tools": "Next.js, Lambda, Remotion",
+      "role": "Design and development",
+      "started": 2024
+    }
+  }
+}

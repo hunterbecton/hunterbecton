@@ -1,0 +1,125 @@
+#copy-editor {
+  --accent: #ff9864;
+  position: fixed;
+  z-index: 100;
+  inset: auto 0 max(20px, env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+#copy-editor[hidden], #copy-editor [hidden] { display: none; }
+#copy-editor [data-action="open"] {
+  padding: 7px;
+  background: none;
+}
+#copy-editor[data-mode="minimized"] { bottom: max(4px, env(safe-area-inset-bottom)); }
+#copy-editor section, #copy-editor .pencil {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  background: #211f1ef5;
+  box-shadow: 0 6px 28px #0005;
+  padding: 6px;
+}
+#copy-editor .pencil {
+  border-radius: 32px;
+  gap: 0;
+  background: #211f1ede;
+  padding: 6px 14px;
+}
+#copy-editor .pencil span {
+  overflow: hidden;
+  max-width: 0;
+  white-space: nowrap;
+}
+#copy-editor button:is(:hover, :focus-visible) .pencil span {
+  margin-left: 7px;
+  max-width: 6em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #copy-editor .pencil span { transition: max-width 240ms, margin-left 240ms; }
+}
+#copy-editor [role="status"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 9px;
+  align-items: center;
+  max-width: 24rem;
+  padding-inline: 8px 11px;
+  overflow-wrap: anywhere;
+}
+#copy-editor [role="status"]::before {
+  content: '';
+  background: var(--accent);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+#copy-editor small { grid-column: 2; color: var(--secondary); }
+#copy-editor[data-error] { --accent: #ff8585; }
+#copy-editor[data-mode="preview"] { --accent: #aaa7a1; }
+#copy-editor button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: none;
+  border-radius: 10px;
+  padding: 0 13px;
+  min-height: 38px;
+  background: #ffffff12;
+  font-weight: 520;
+}
+#copy-editor button:is([data-action="minimize"], [data-action="add"]) { padding-inline: 11px; }
+#copy-editor button[data-action="save"] { color: var(--paper); background: var(--ink); }
+#copy-editor section button:hover { background: var(--accent); color: var(--paper); }
+#copy-editor button:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 540px) {
+  #copy-editor { font-size: 13px; }
+  #copy-editor[data-mode="minimized"] { left: auto; right: 12px; bottom: 10px; }
+  #copy-editor:not([data-mode="minimized"]) {
+    top: calc(4.5rem + env(safe-area-inset-top));
+    bottom: auto;
+  }
+  #copy-editor button { padding-inline: 10px; }
+  #copy-editor [role="status"] { padding-inline: 4px; column-gap: 6px; }
+  #copy-editor small { display: none; }
+}
+
+/* The link normally covers the whole project. Leave the text reachable in edit mode. */
+html[data-editing] .stage .copy a::after { pointer-events: none; }
+html[data-editing] .cursor { display: none !important; }
+html[data-editing] { cursor: auto !important; }
+html[data-editing] :is(a, button) { cursor: pointer !important; }
+html[data-editing] #copy-email { display: none !important; }
+html[data-editing] .address a[hidden] { display: inline-block; }
+html[data-editing] [data-copy] {
+  cursor: text !important;
+  scroll-margin-block: 7rem;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-user-drag: none;
+}
+html[data-editing] [data-copy]:is(:focus-visible, [contenteditable]),
+html[data-editing]:not(:has([data-copy][contenteditable])) [data-copy]:hover {
+  outline: 1px solid #ffa676;
+  outline-offset: 4px;
+  border-radius: 2px;
+  background: #ff702410;
+}
+html[data-editing] [data-copy][contenteditable] {
+  outline-width: 2px;
+  caret-color: #ff9864;
+  min-width: 1ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-editing] [data-copy][contenteditable]:empty::before {
+  content: 'New paragraph';
+  color: var(--muted);
+}

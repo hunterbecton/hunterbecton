@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/hunter-becton.jpg';
+import Arrow from '../components/Arrow.astro';
+import Stage from '../components/Stage.astro';
+import { site } from '../data/copy.json';
+import { archive, featured } from '../data/projects';
+import Site from '../layouts/Site.astro';
+
+const dev = import.meta.env.DEV;
+const highlights = new Intl.ListFormat('en-US').format([...featured.map(({ title }) => title), 'my earlier projects']);
+---
+
+<Site
+  title="Hunter Becton | Design engineer in Atlanta"
+  description={`${site.headline.replace(/\.$/, '')}. Explore ${highlights}.`}
+  stage
+>
+  <Stage />
+
+  <section class="section archive wrap" aria-labelledby="archive">
+    <h2 class="label" id="archive" data-copy={dev ? 'site.archive' : undefined}>{site.archive}</h2>
+    <ul>
+      {archive.map(({ title, slug, summary }) => (
+        <li>
+          <a class="columns" href={`/work/${slug}/`} data-cursor="View">
+            <h3 class="title"><span class="sweep" data-copy={dev ? `${slug}.title` : undefined}>{title}</span></h3>
+            <p class="lead" data-copy={dev ? `${slug}.summary` : undefined}>{summary}</p>
+            <Arrow />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="about" class="section columns wrap" aria-labelledby="bio">
+    <div class="bio">
+      <h2 class="label" id="bio" data-copy={dev ? 'site.about' : undefined}>{site.about}</h2>
+      <p class="title" data-copy={dev ? 'site.headline' : undefined}>{site.headline}</p>
+      <p class="lead" data-copy={dev ? 'site.bio' : undefined}>{site.bio}</p>
+    </div>
+    <Image
+      src={portrait}
+      alt="Hunter Becton smiling"
+      quality={85}
+      widths={[384, 640, 960, 1280, 1920]}
+      sizes="(max-width: 48rem) 91vw, (max-width: 116rem) 53vw, 971px"
+    />
+  </section>
+</Site>
+
+<style>
+  .archive h2 { margin-bottom: 0.5rem; }
+  li { border-bottom: 1px solid var(--rule); }
+  .archive a {
+    grid-template-columns: var(--copy-width) 1fr auto;
+    align-items: center;
+    padding-block: clamp(1.25rem, 2vw, 2.25rem);
+  }
+  .archive p { max-width: none; padding-right: 1rem; }
+  .archive a:not(:hover, :focus-visible) :global(svg) { color: var(--secondary); }
+  .bio { padding-right: var(--gap); }
+  .bio .title { margin-block: 0.5rem clamp(1.25rem, 2vw, 2.25rem); text-wrap: balance; }
+  #about img {
+    width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    filter: grayscale(1);
+  }
+
+  @media (max-width: 48rem) {
+    .bio { padding-right: 0; }
+    #about img { aspect-ratio: 6 / 5; }
+    .archive a { grid-template-columns: 1fr auto; row-gap: 0.4rem; }
+    .archive p { grid-row: 2; padding-right: 0; }
+  }
+</style>
