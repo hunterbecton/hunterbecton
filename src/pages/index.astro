@@ -12,8 +12,8 @@ const highlights = new Intl.ListFormat('en-US').format([...featured.map(({ title
 ---
 
 <Site
-  title="Hunter Becton | Web developer and content marketer in Atlanta"
-  description={`${site.headline} Explore ${highlights}.`}
+  title="Hunter Becton | Design engineer in Atlanta"
+  description={`${site.headline.replace(/\.$/, '')}. Explore ${highlights}.`}
   stage
 >
   <Stage />

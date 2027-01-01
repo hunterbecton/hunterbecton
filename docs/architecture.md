@@ -25,7 +25,7 @@ The comparison uses the production build at commit `9532a15` and the Astro build
 | First-party script requests on the homepage | 7 | 2 |
 | Decoded external script bytes | 446,142 | 14,563 |
 | Inline script bytes | 5,072 | 1,876 |
-| Homepage HTML bytes, including inline scripts | 34,280 | 20,678 |
+| Homepage HTML bytes, including inline scripts | 34,280 | 20,642 |
 
 These measurements used fresh Chromium pages at 1360 × 850 against local production builds, before scrolling. They exclude Fathom. The browser reports these sizes after decompression. They do not measure load time. The HTML row already includes the inline scripts. The first pointer movement, scroll or key press loads another 16,037 bytes for link and copy sounds. With the lamp off, the browser loads a further 13,779 bytes for the lamp when the footer mark comes within 480 pixels of the viewport. With the lamp on, each page loads that code immediately to animate the header.
 
@@ -60,5 +60,5 @@ Run `npm ls --depth=0` to list the direct dependencies and `npm audit` to check 
 - **Light.** The shader uses WebGL 2 directly, so it adds no dependency. It draws only while it is on screen and lowers its resolution when a device can't keep up. The page has the same height with or without it. The [covers script](../scripts/covers.mjs) draws the link previews with the same code.
 - **Build tools.** Astro and Sharp run during the build. The host only needs the contents of `dist/`. Editing project data requires a rebuild.
 - **Dependency overrides.** SVGO 4.1.0 requests older versions of `css-select` and `css-what`. The overrides in [package.json](../package.json) apply only to that SVGO release. Check the resolved versions and run the build and audit when upgrading Astro.
-- **Content.** Shaders, Flight Deck, and Bones use draft copy. The Shaders and Flight Deck pages omit public links until the URLs are confirmed. The older projects show their start years without asserting that they are still active.
+- **Content.** Shaders, Flight Deck, and Bones link to their `camp.dev` addresses. On January 1, 2027, only Bones was live. Check the other two before publishing. The older projects show their start years without asserting that they are still active.
 - **Verification.** The [browser tests](../tests/portfolio.spec.ts) run axe checks on the homepage and every project at two widths. They also check keyboard access with JavaScript disabled. They block analytics and check external link destinations locally. They cannot verify production analytics or the availability of third-party sites.

@@ -37,6 +37,7 @@ function project<K extends keyof typeof copy.projects>(slug: K) {
 export const featured: Project[] = [
   {
     ...project('shaders'),
+    url: 'https://shaders.camp.dev?ref=hunterbecton',
     light: {
       colors: ['#0b0f0d', '#2f3c00', '#a3c100', '#cce288', '#e3f0bd'],
       scale: 1,
@@ -51,6 +52,7 @@ export const featured: Project[] = [
   },
   {
     ...project('flight-deck'),
+    url: 'https://flightdeck.camp.dev?ref=hunterbecton',
     light: {
       colors: ['#140e0b', '#221813', '#ff6a1a', '#ffc46b', '#fbf1e8'],
       scale: 0.9,

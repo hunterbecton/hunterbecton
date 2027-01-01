@@ -52,6 +52,8 @@ test('production pages have no local copy editor or save route', async ({ page, 
 test('all published projects are reachable and have their own metadata', async ({ page, request }) => {
   await page.goto('/');
   await checkPage(page, '/');
+  await expect(page).toHaveTitle(/Design engineer/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /[^.]\. Explore /);
   await expect(page.locator('#work h2')).toHaveText(featuredNames);
   const paths = await page.locator('main a[href^="/work/"]').evaluateAll(links =>
     links.map(link => link.getAttribute('href')!),
@@ -122,8 +124,15 @@ test.describe('progressive enhancement', () => {
   });
 });
 
-test('live project links open in a new tab and leave the portfolio in place', async ({ page, context }) => {
-  for (const [slug, host] of [['bones', 'bones.camp.dev'], ['skillthrive', 'www.skillthrive.com'], ['codeslider', 'www.codeslider.com']]) {
+test('project links open in a new tab and leave the portfolio in place', async ({ page, context }) => {
+  const sites = [
+    ['shaders', 'shaders.camp.dev'],
+    ['flight-deck', 'flightdeck.camp.dev'],
+    ['bones', 'bones.camp.dev'],
+    ['skillthrive', 'www.skillthrive.com'],
+    ['codeslider', 'www.codeslider.com'],
+  ];
+  for (const [slug, host] of sites) {
     await context.route(`https://${host}/**`, route => route.fulfill({ contentType: 'text/html', body: 'Example' }));
     await page.goto(`/work/${slug}/`);
     const link = page.getByRole('link', { name: /^Visit / });
@@ -135,10 +144,6 @@ test('live project links open in a new tab and leave the portfolio in place', as
     expect(await tab.evaluate(() => window.opener === null)).toBe(true);
     await expect(page).toHaveURL(`/work/${slug}/`);
     await tab.close();
-  }
-  for (const slug of ['shaders', 'flight-deck']) {
-    await page.goto(`/work/${slug}/`);
-    await expect(page.getByRole('link', { name: /^Visit / })).toHaveCount(0);
   }
 });
 
