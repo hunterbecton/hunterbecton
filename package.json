@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "covers": "node scripts/covers.mjs",
     "start": "astro preview",
-    "test": "npm run build && playwright test"
+    "test:editor": "node --test tests/editor.mjs",
+    "test": "npm run build && playwright test && npm run test:editor"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -40,6 +40,15 @@ async function checkPage(page: Page, path: string) {
   expect(results.violations).toEqual([]);
 }
 
+test('production pages have no local copy editor or save route', async ({ page, request, baseURL }) => {
+  await page.goto('/?edit');
+  await expect(page.locator('#copy-editor, [data-copy], script[src*="editor"]')).toHaveCount(0);
+  const response = await request.post('/__copy', {
+    headers: { 'x-copy-editor': '1', origin: baseURL! }, data: {},
+  });
+  expect(response.status()).toBe(404);
+});
+
 test('all published projects are reachable and have their own metadata', async ({ page, request }) => {
   await page.goto('/');
   await checkPage(page, '/');

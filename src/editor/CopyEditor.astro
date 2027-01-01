@@ -1,0 +1,32 @@
+<div id="copy-editor" hidden>
+  <button type="button" data-action="open" aria-label="Edit copy" title="Edit copy">
+    <span class="pencil">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+        stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3 17 1-4L14 3a2.12 2.12 0 0 1 3 3L7 16zM12 5l3 3" />
+        <path d="M11 17h6" stroke="var(--accent)" />
+      </svg>
+      <span>Edit copy</span>
+    </span>
+  </button>
+  <section aria-label="Local copy editor" hidden>
+    <div role="status"><span></span><small></small></div>
+    <button type="button" data-action="preview">Preview</button>
+    <button type="button" data-action="minimize" aria-label="Minimize copy editor" title="Minimize copy editor">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+        stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3 6 5 5 5-5" />
+      </svg>
+    </button>
+    <button type="button" data-action="add" aria-label="Add paragraph" aria-keyshortcuts="Meta+Enter Control+Enter"
+      title="Add a paragraph below (⌘ or Ctrl + Enter)" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+        stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 3h12M2 7h12M8 10v5M5.5 12.5h5" />
+      </svg>
+    </button>
+    <button type="button" data-action="cancel" aria-keyshortcuts="Escape" title="Cancel (Esc)" hidden>Cancel</button>
+    <button type="button" data-action="save" aria-keyshortcuts="Meta+S Control+S" title="Save locally (⌘ or Ctrl + S)" hidden>Save</button>
+  </section>
+</div>
+<script is:inline type="module" src="/src/editor/editor.ts"></script>
