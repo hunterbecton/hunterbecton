@@ -65,6 +65,6 @@ npm run build
 npm run preview
 ```
 
-For hosting, select the Astro or static site preset. Install development dependencies during the build, run `npm run build`, and publish `dist/`. Serve each directory's `index.html` and use `404.html` for missing pages. Remove any rewrite that sends all requests to the homepage.
+Vercel hosts the site. [vercel.json](vercel.json) selects its Astro preset, which overrides the framework in the project settings. On another host, select the Astro or static site preset. Install development dependencies during the build, run `npm run build`, and publish `dist/`. Serve each directory's `index.html` and use `404.html` for missing pages. Remove any rewrite that sends all requests to the homepage.
 
 If you change the production domain, update [the canonical origin](astro.config.mjs), [robots.txt](public/robots.txt), the Fathom domain list in [Site.astro](src/layouts/Site.astro), and the expected origin in the tests.
