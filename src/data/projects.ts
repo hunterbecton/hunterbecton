@@ -1,21 +1,4 @@
-import type { ImageMetadata } from 'astro';
-
-import shaders from '../assets/shaders.jpg';
-import flightDeck from '../assets/flight-deck.jpg';
-import bones from '../assets/bones.jpg';
-
-import skillthrive from '../assets/projects/skillthrive-1-v2.jpg';
-import challenges from '../assets/projects/skillthrive-2-v2.jpg';
-import dashboard from '../assets/projects/skillthrive-3-v2.jpg';
-import editor from '../assets/projects/skillthrive-4-v2.jpg';
-import codeSlider from '../assets/projects/codeslider-1.jpg';
-import preview from '../assets/projects/codeslider-2.jpg';
-import theme from '../assets/projects/codeslider-3.jpg';
-
-interface Artwork {
-  src: ImageMetadata;
-  alt: string;
-}
+import copy from './copy.json';
 
 export interface Project {
   slug: string;
@@ -23,87 +6,110 @@ export interface Project {
   summary: string;
   story: string[];
   tools: string;
-  cover: Artwork;
   url?: `https://${string}`;
-  gallery?: Artwork[];
+  light: Light;
   role?: string;
   started?: number;
 }
 
-export const featured: (Project & { teaser: string })[] = [
+/** How the light behind a project's name looks. */
+export interface Light {
+  /** Five brand colors, darkest to lightest. The middle one is the main color. */
+  colors: [string, string, string, string, string];
+  scale: number;
+  /** How far each fold is pulled along its length. 1 is round. */
+  stretch: number;
+  /** Direction of the folds in degrees. 0 is level and 90 is upright. */
+  angle: number;
+  swirl: number;
+  repeat: number;
+  /** 0 to 1. Lower values give crisper edges and thinner highlights. */
+  softness: number;
+  sheen: number;
+  speed: number;
+}
+
+// Project names can change without changing published URLs.
+function project<K extends keyof typeof copy.projects>(slug: K) {
+  return { slug, ...copy.projects[slug] };
+}
+
+export const featured: Project[] = [
   {
-    slug: 'shaders',
-    title: 'Shaders',
-    teaser: 'React components for WebGPU effects. Drop in a gradient or dot field without writing a shader.',
-    summary: 'React components for WebGPU effects',
-    story: [
-      'Say you want the northern lights behind a headline. With Shaders, you can put an Aurora component inside a ShaderScene and let WebGPU draw it.',
-      'I also wanted a way to work one level deeper. Shaders exposes the same Three.js functions I used to make the components, so you can combine them into an effect of your own.',
-    ],
-    tools: 'React, WebGPU, Three.js TSL',
-    cover: { src: shaders, alt: 'Fine orange and blue threads folding into a wave of light' },
+    ...project('shaders'),
+    light: {
+      colors: ['#0b0f0d', '#2f3c00', '#a3c100', '#cce288', '#e3f0bd'],
+      scale: 1,
+      stretch: 1,
+      angle: 9,
+      swirl: 1,
+      repeat: 1,
+      softness: 0.8,
+      sheen: 0.65,
+      speed: 1,
+    },
   },
   {
-    slug: 'flight-deck',
-    title: 'Flight Deck',
-    teaser: 'A toolkit for coding with agents, from a rough idea through the final code review.',
-    summary: 'A toolkit for coding with agents',
-    story: [
-      'Sometimes I start a coding session with a question. Other times I have a ticket ready to build. I made Flight Deck to help me work with an agent at either stage.',
-      'For a rough idea, I can ask the agent to sketch a few approaches and talk through the tradeoffs. For a well-defined task, Autopilot can pick up a Linear issue, make the change, and open a pull request for me to review.',
-    ],
-    tools: 'Claude, Linear, GitHub',
-    cover: { src: flightDeck, alt: 'A white delta-wing jet leaving two trails across a deep blue sky' },
+    ...project('flight-deck'),
+    light: {
+      colors: ['#140e0b', '#221813', '#ff6a1a', '#ffc46b', '#fbf1e8'],
+      scale: 0.9,
+      stretch: 4,
+      angle: 35,
+      swirl: 1,
+      repeat: 1.25,
+      softness: 0.45,
+      sheen: 0.9,
+      speed: 2,
+    },
   },
   {
-    slug: 'bones',
-    title: 'Bones',
-    teaser: 'CSS turns empty fields into loading skeletons, so you only build each layout once.',
-    summary: 'CSS skeletons for loading states',
-    story: [
-      'A profile can load a name before it loads a bio. Replacing the entire card with a loading screen hides the name, and a separate skeleton means keeping two layouts in sync.',
-      'Bones uses CSS to draw placeholders in the empty fields of the original card. Each one disappears when its content arrives. The name can show up right away, and the buttons stay usable.',
-    ],
-    tools: 'CSS, HTML',
-    cover: { src: bones, alt: 'Sunlight falling across a repeating grid of concrete openings' },
+    ...project('bones'),
+    url: 'https://bones.camp.dev?ref=hunterbecton',
+    light: {
+      colors: ['#101011', '#343436', '#aaaab0', '#efeff0', '#ffffff'],
+      scale: 0.8,
+      stretch: 6,
+      angle: 88,
+      swirl: 0.16,
+      repeat: 3.2,
+      softness: 0.9,
+      sheen: 0.8,
+      speed: 0.8,
+    },
   },
 ];
 
 export const archive: Project[] = [
   {
-    slug: 'skillthrive',
-    title: 'Skillthrive',
-    summary: 'Code challenges for web developers',
-    story: [
-      'Skillthrive gives developers a design and the assets to build it. I designed and built the site where people choose a challenge, work through a project, and keep track of their submissions.',
-    ],
-    tools: 'Next.js, Supabase',
-    role: 'Design and development',
-    started: 2020,
+    ...project('skillthrive'),
     url: 'https://www.skillthrive.com?ref=hunterbecton',
-    cover: { src: skillthrive, alt: 'Skillthrive homepage with a code sample beside a furniture storefront' },
-    gallery: [
-      { src: challenges, alt: 'Challenge library with filters and project previews' },
-      { src: dashboard, alt: 'Member dashboard and project submissions' },
-      { src: editor, alt: 'Blog editor for a CSS Flexbox guide' },
-    ],
+    light: {
+      colors: ['#081210', '#12443a', '#4bc39c', '#99e9ce', '#e0fff6'],
+      scale: 1.1,
+      stretch: 1.6,
+      angle: -26,
+      swirl: 0.85,
+      repeat: 1.4,
+      softness: 0.9,
+      sheen: 0.65,
+      speed: 0.9,
+    },
   },
   {
-    slug: 'codeslider',
-    title: 'CodeSlider',
-    summary: 'Animated code snippets',
-    story: [
-      'CodeSlider turns a sequence of code samples into a video. Each slide holds one step of an explanation. You can edit the code, preview the transitions, and export the result.',
-    ],
-    tools: 'Next.js, Lambda, Remotion',
-    role: 'Design and development',
-    started: 2024,
+    ...project('codeslider'),
     url: 'https://www.codeslider.com?ref=hunterbecton',
-    cover: { src: codeSlider, alt: 'CodeSlider editor showing JavaScript on two slides' },
-    gallery: [
-      { src: preview, alt: 'Video preview of a code transition in CodeSlider' },
-      { src: theme, alt: 'CSS snippet in a purple editor theme' },
-    ],
+    light: {
+      colors: ['#0e0b19', '#291f64', '#6650da', '#ac9bff', '#eee9ff'],
+      scale: 0.95,
+      stretch: 2.8,
+      angle: 61,
+      swirl: 0.5,
+      repeat: 1.8,
+      softness: 0.6,
+      sheen: 0.85,
+      speed: 1.25,
+    },
   },
 ];
 

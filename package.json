@@ -10,6 +10,7 @@
     "check": "astro check",
     "build": "astro build",
     "preview": "astro preview",
+    "covers": "node scripts/covers.mjs",
     "start": "astro preview",
     "test": "npm run build && playwright test"
   },
@@ -26,5 +27,8 @@
       "css-select": "^7.0.0",
       "css-what": "^8.1.0"
     }
+  },
+  "dependencies": {
+    "@foleyjs/core": "^2.10.0"
   }
 }

@@ -1,5 +1,8 @@
 ---
-const email = 'hunter@hunterbecton.com';
+import Logo from './Logo.astro';
+import { site } from '../data/copy.json';
+
+const { email } = site;
 const profiles = [
   ['Dribbble', 'https://dribbble.com/HunterBecton'],
   ['LinkedIn', 'https://www.linkedin.com/in/huntergarrett/'],
@@ -8,80 +11,283 @@ const profiles = [
 ];
 ---
 
-<footer class="section wrap" id="contact">
-  <h2 class="label">Contact</h2>
-  <div class="address">
-    <a href={`mailto:${email}`}>{email}</a>
-    <button hidden type="button" id="copy-email" data-email={email}>Copy email</button>
-    <span role="status"></span>
-  </div>
-  <div class="links">
-    <nav aria-label="Social profiles">
-      {profiles.map(([name, url]) => <a href={url}>{name}</a>)}
-    </nav>
-    <a href="#top">Back to top ↑</a>
+<footer class="section" id="contact">
+  <div class="glow" aria-hidden="true"><i></i></div>
+  <div class="wrap">
+    <h2 class="label" data-copy={import.meta.env.DEV ? 'site.contact' : undefined}>{site.contact}</h2>
+    <div class="address">
+      <a class="title" href={`mailto:${email}`} data-copy={import.meta.env.DEV ? 'site.email' : undefined}>{email}</a>
+      <button hidden class="title" type="button" id="copy-email" aria-label={`Copy email address ${email}`} data-cursor="Copy">
+        <span>{email}</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <g>
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+          </g>
+          <path class="check" d="m4 12.5 5.5 5.5L20 6.5" />
+        </svg>
+      </button>
+      <span role="status"></span>
+    </div>
+    <div class="links">
+      <nav aria-label="Social profiles">
+        {profiles.map(([name, url]) => <a href={url}><span class="sweep">{name}</span></a>)}
+      </nav>
+      <a href="#top"><span class="sweep">Back to top</span> ↑</a>
+      <button type="button" class="monogram lamp-mark" aria-label="Hunter Becton’s lava lamp" aria-pressed="false"
+        aria-description="Press to turn the lamp on or off. Drag to move the wax." data-cursor="" disabled>
+        <Logo large />
+      </button>
+    </div>
   </div>
 </footer>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('#copy-email');
-  const address = button?.dataset.email;
-  const status = document.querySelector<HTMLElement>('.address [role="status"]');
-  if (button && address && status && navigator.clipboard?.writeText) {
+  import { lampStart } from '../scripts/lamp-session';
+  // Every page has this footer. Sharing its bundle saves a request.
+  import { playSound } from '../scripts/link-sound';
+
+  const button = document.querySelector<HTMLButtonElement>('#copy-email')!;
+  const mail = document.querySelector<HTMLAnchorElement>('.address a')!;
+  const status = document.querySelector<HTMLElement>('.address [role="status"]')!;
+  if (navigator.clipboard?.writeText) {
+    mail.hidden = true;
     button.hidden = false;
     let timer: number;
     button.addEventListener('click', async () => {
       clearTimeout(timer);
+      delete button.dataset.copied;
+      delete status.dataset.error;
       try {
-        await navigator.clipboard.writeText(address);
+        await navigator.clipboard.writeText(mail.textContent!);
+        // Reading the layout lets a repeat click restart the glint.
+        void button.offsetWidth;
+        button.dataset.copied = '';
+        playSound('playCopied');
+        button.dataset.cursor = 'Done!';
         status.textContent = 'Email copied';
       } catch {
-        status.textContent = 'Select the address to copy it manually.';
+        mail.hidden = false;
+        if (document.activeElement === button) mail.focus();
+        button.hidden = true;
+        status.dataset.error = '';
+        status.textContent = 'Copy blocked. Select the address to copy it manually.';
       }
-      timer = window.setTimeout(() => { status.textContent = ''; }, 4000);
+      timer = window.setTimeout(() => {
+        if (button.dataset.cursor === 'Done!') button.dataset.cursor = 'Copy';
+        delete button.dataset.copied;
+        status.textContent = '';
+      }, button.hidden ? 3000 : 2000);
     });
+  }
+
+  // Load immediately for a lit header, otherwise wait for the footer.
+  const mark = document.querySelector<HTMLButtonElement>('#contact .monogram')!;
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) loadLamp();
+  }, { rootMargin: '480px 0px' });
+
+  function loadLamp() {
+    nearby.disconnect();
+    window.removeEventListener('pageshow', checkLamp);
+    import('../scripts/lamp').then(({ enableLamp }) => enableLamp(mark));
+  }
+
+  // A cached page may never have scrolled far enough to load the lamp.
+  function checkLamp(event: PageTransitionEvent) {
+    if (!event.persisted) return;
+    const on = lampStart() > 0;
+    document.documentElement.toggleAttribute('data-lamp-on', on);
+    if (on) loadLamp();
+  }
+  if (lampStart()) loadLamp();
+  else {
+    window.addEventListener('pageshow', checkLamp);
+    nearby.observe(mark);
   }
 </script>
 
 <style>
+  footer { position: relative; }
+  /* The lit lamp's light on the page. The lamp script supplies its center and width.
+     Keep this box free of opacity and z-index, so its layers blend with the text around it. */
+  .glow {
+    --reach: max(2.3 * var(--lamp, 0px), 26rem);
+    /* Dark gradients show rings without a little noise. Black noise leaves the unlit page alone. */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0 0 0 -.13'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23n)'/%3E%3C/svg%3E");
+    --at: circle var(--reach) at var(--x, 50%) var(--y, 50%);
+    position: absolute;
+    inset: -50rem 0 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .glow::before, .glow::after, .glow i {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+  }
+  /* White text has no room to get brighter, so it takes on the lamp's color. */
+  .glow::before {
+    background: radial-gradient(var(--at), #ff9a5c, #ffb07c 28%, #ffd3b4 52%, #fff1e8 76%, #fff);
+    mix-blend-mode: multiply;
+  }
+  /* Everything else brightens in proportion to its own color. */
+  .glow::after {
+    background:
+      var(--grain),
+      radial-gradient(var(--at), #a04a28, #8c3c20 20%, #692a15 38%, #3d180c 58%, #190a05 78%, #000);
+    mix-blend-mode: color-dodge;
+  }
+  /* The air close to the lamp. It sits above the other layers, which would amplify it. */
+  .glow i {
+    z-index: 2;
+    background:
+      var(--grain),
+      radial-gradient(circle calc(1.25 * var(--lamp, 0px)) at var(--x) var(--y),
+        #46190a, #3f1609 30%, #2a0e07 48%, #160704 66%, #080302 84%, #000);
+    mix-blend-mode: screen;
+  }
+  @media (forced-colors: none) and (not (prefers-contrast: more)) {
+    :global(html[data-lamp-on]) .glow[style] {
+      &::before, &::after, i { opacity: 1; }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The bulb lights the room at once. The rest arrives as the wax heats up. */
+    .glow::before, .glow::after, .glow i { transition: opacity 900ms cubic-bezier(.2, .6, .3, 1); }
+    :global(html[data-lamp-on]) .glow {
+      &::before, &::after, i { transition: opacity 2.5s linear(0, 0.32 9%, 0.4 22%, 0.86 62%, 1); }
+    }
+  }
   .address {
     position: relative;
     display: flex;
-    gap: 0.75rem 2rem;
-    align-items: center;
-    flex-wrap: wrap;
-    margin: clamp(2rem, 5vw, 5rem) 0 5rem;
+    margin: clamp(1rem, 2vw, 2rem) 0 clamp(2rem, 4vw, 4.5rem);
   }
-  .address a {
-    font-weight: 520;
-    font-size: min(6.6vw, 6.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.045em;
+  .address .title {
+    font-size: min(7.4vw, 8.5rem);
     overflow-wrap: anywhere;
+  }
+  @media (max-width: 48rem) {
+    .address .title { font-size: 6.6vw; }
   }
   button {
     background: none;
     padding: 0;
-    min-height: 44px;
     border: none;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  }
+  #copy-email:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-height: 44px;
+    user-select: none;
+  }
+  #copy-email > svg { display: none; flex: none; }
+  #copy-email:focus-visible > svg { display: block; }
+  @media (hover: none), (pointer: coarse), (forced-colors: active) {
+    #copy-email > svg { display: block; }
   }
   [role='status'] {
     position: absolute;
     inset: calc(100% + 0.625rem) 0 auto;
-    color: var(--muted);
+    color: var(--text);
   }
-  .links, nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.3rem;
+  /* The glint shows a copy worked. Only screen readers need it in words. */
+  [role='status']:not([data-error]) {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .check, [data-copied] g { display: none; }
+  [data-copied] .check { display: inline; }
+  [data-copied] svg { color: #ff8a1f; }
+  @media (forced-colors: none) {
+    [data-copied] > span { animation: copied 1.2s ease-out; }
+    @keyframes copied { from { color: #ff8a1f; } }
+  }
+  @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+    /* A band of light with a white-hot center crosses the letters once. */
+    [data-copied] > span {
+      /* Room for the @ and the last letter, which reach past the line box. */
+      padding: 0.15em 0.08em;
+      margin: -0.15em -0.08em;
+      background: linear-gradient(105deg,
+        var(--ink) 43%, #ffb84a 46%, #ff5a1a 48.5%, #fff 50%, #ff5a1a 51.5%, #ffb84a 54%, var(--ink) 57%) 0 0 / 400% 100%;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glint 1.1s cubic-bezier(.45, .05, .35, 1);
+    }
+    @keyframes glint {
+      from { background-position-x: 75%; filter: drop-shadow(0 0 0.16em #ff7a2e00); }
+      50% { filter: drop-shadow(0 0 0.16em #ff7a2e8c); }
+      to { background-position-x: 25%; filter: drop-shadow(0 0 0.16em #ff7a2e00); }
+    }
   }
   .links {
-    justify-content: space-between;
+    display: grid;
+    /* Leave space for wax to rise above and beside the initials. */
+    grid-template-columns: 1fr 41.5%;
+    grid-template-rows: 1fr auto;
+    justify-items: start;
+    gap: 2rem 1rem;
     border-top: 1px solid var(--rule);
-    padding-block: 1.2rem;
+    padding-block: max(2rem, 6%);
+    color: var(--text);
   }
-  .links a { padding-block: 0.7rem; }
-  a:hover, button:hover { text-decoration: underline var(--accent) 2px; text-underline-offset: 0.17em; }
+  nav {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  .links a { padding-block: 0.45rem; }
+  .monogram {
+    z-index: 2;
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    width: 86%;
+    color: #575451;
+  }
+  .monogram:enabled {
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  .monogram:disabled { cursor: default; color: var(--secondary); }
+  .monogram:focus-visible { outline-color: var(--ink); }
+  .monogram[aria-pressed='true'] { touch-action: pinch-zoom; }
+  /* A switch hint for fingers, where the cursor label isn't available. */
+  @media (hover: none) {
+    .monogram:enabled[aria-pressed='false']::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 1.125rem;
+      aspect-ratio: 1;
+      background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa7a1' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M12 2v9M7 5a9 9 0 1 0 10 0'/%3E%3C/svg%3E");
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .monogram[data-ignition]::before {
+      content: '';
+      position: absolute;
+      inset: 43% -12% -16%;
+      background: radial-gradient(ellipse, #ff722f66, #ff461b22 46%, transparent 70%);
+      animation: ignition 1.6s ease-out forwards;
+    }
+    @keyframes ignition {
+      from, to { opacity: 0; }
+      18% { opacity: 1; }
+    }
+  }
+  @media (max-width: 48rem) {
+    .links { grid-template-columns: 1fr 55%; padding-block: max(2rem, 8%); }
+    .monogram { width: 82%; }
+  }
+  a:is(:hover, :focus-visible) { color: var(--ink); }
 </style>

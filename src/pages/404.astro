@@ -3,10 +3,12 @@ import Site from '../layouts/Site.astro';
 ---
 
 <Site title="Page not found | Hunter Becton" description="This page could not be found." noindex>
-  <h1>Page not found</h1>
-  <a class="link" href="/">Back to my work</a>
+  <div class="wrap">
+    <h1 class="display">Page not found</h1>
+    <a class="link" href="/"><span class="sweep">Back to my work</span></a>
+  </div>
 </Site>
 
 <style>
-  h1 { margin: var(--section) 0 2rem; font-size: min(10vw, 10rem); }
+  h1 { margin: var(--section) 0 2rem; }
 </style>

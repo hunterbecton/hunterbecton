@@ -1,47 +1,31 @@
 ---
 import { Image } from 'astro:assets';
-import portrait from '../assets/hunter-skyline.jpg';
+import portrait from '../assets/hunter-becton.jpg';
 import Arrow from '../components/Arrow.astro';
+import Stage from '../components/Stage.astro';
+import { site } from '../data/copy.json';
 import { archive, featured } from '../data/projects';
 import Site from '../layouts/Site.astro';
+
+const dev = import.meta.env.DEV;
+const highlights = new Intl.ListFormat('en-US').format([...featured.map(({ title }) => title), 'my earlier projects']);
 ---
 
 <Site
   title="Hunter Becton | Web developer and content marketer in Atlanta"
-  description="I build tools for developers and teach people how to use them. Explore Shaders, Flight Deck, Bones, and my earlier projects."
+  description={`${site.headline} Explore ${highlights}.`}
+  stage
 >
-  <section id="work" aria-label="Recent work">
-    {featured.map(({ slug, title, teaser, cover }, index) => (
-      <article class="project columns" aria-labelledby={slug}>
-        <div class="story">
-          <span class="label" aria-hidden="true">({String(index + 1).padStart(2, '0')})</span>
-          <h2 class="display" id={slug}>{title}</h2>
-          <p>{teaser}</p>
-          <a href={`/work/${slug}/`} aria-label={`View project ${title}`}>View project <Arrow /></a>
-        </div>
-        <div class="cover" style={`view-transition-name: cover-${slug}`}>
-          <Image
-            src={cover.src}
-            alt={cover.alt}
-            widths={[384, 512, 768, 1024, 1280, 1536]}
-            sizes="(max-width: 48rem) 91vw, (max-width: 116rem) 53vw, 971px"
-            loading={index === 0 ? 'eager' : 'lazy'}
-            fetchpriority={index === 0 ? 'high' : 'auto'}
-            quality={85}
-          />
-        </div>
-      </article>
-    ))}
-  </section>
+  <Stage />
 
-  <section class="section archive" aria-labelledby="archive">
-    <h2 class="label" id="archive">Earlier work</h2>
+  <section class="section archive wrap" aria-labelledby="archive">
+    <h2 class="label" id="archive" data-copy={dev ? 'site.archive' : undefined}>{site.archive}</h2>
     <ul>
       {archive.map(({ title, slug, summary }) => (
         <li>
-          <a class="columns" href={`/work/${slug}/`}>
-            <h3>{title}</h3>
-            <p>{summary}</p>
+          <a class="columns" href={`/work/${slug}/`} data-cursor="View">
+            <h3 class="title"><span class="sweep" data-copy={dev ? `${slug}.title` : undefined}>{title}</span></h3>
+            <p class="lead" data-copy={dev ? `${slug}.summary` : undefined}>{summary}</p>
             <Arrow />
           </a>
         </li>
@@ -49,15 +33,16 @@ import Site from '../layouts/Site.astro';
     </ul>
   </section>
 
-  <section id="about" class="section columns" aria-labelledby="bio">
+  <section id="about" class="section columns wrap" aria-labelledby="bio">
     <div class="bio">
-      <h2 class="label" id="bio">About</h2>
-      <p>I build tools for developers and teach people how to use them.</p>
-      <p>My work spans full-stack development, developer experience, and content marketing. Sometimes that means building a React component. Other days I’m writing the docs or filming a walkthrough.</p>
+      <h2 class="label" id="bio" data-copy={dev ? 'site.about' : undefined}>{site.about}</h2>
+      <p class="title" data-copy={dev ? 'site.headline' : undefined}>{site.headline}</p>
+      <p class="lead" data-copy={dev ? 'site.bio' : undefined}>{site.bio}</p>
     </div>
     <Image
       src={portrait}
-      alt="Hunter Becton in front of the Atlanta skyline"
+      alt="Hunter Becton smiling"
+      quality={85}
       widths={[384, 640, 960, 1280, 1920]}
       sizes="(max-width: 48rem) 91vw, (max-width: 116rem) 53vw, 971px"
     />
@@ -65,88 +50,28 @@ import Site from '../layouts/Site.astro';
 </Site>
 
 <style>
-  .project {
-    position: relative;
-    padding-block: var(--gap);
-    border-bottom: 1px solid var(--rule);
-  }
-  .story {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding-right: var(--gap);
-  }
-  .story .label {
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-  .story h2 {
-    margin-block: clamp(0.875rem, 1.62vw, 2rem) clamp(1rem, 1.76vw, 2rem);
-  }
-  .story p, .bio p + p {
-    font-size: clamp(1.0625rem, 1.62vw, 1.875rem);
-    color: var(--muted);
-    letter-spacing: -0.02em;
-    line-height: 1.37;
-    text-wrap: balance;
-    max-width: 18em;
-  }
-  .story a {
-    display: inline-flex;
-    gap: 0.65em;
-    align-items: center;
-    margin-top: auto;
-    padding-block: 1.5rem 2px;
-    font-size: clamp(1rem, 1.325vw, 1.5rem);
-    font-weight: 480;
-  }
-  .story a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-  }
-  .story a :global(svg) { width: 1em; height: 1em; }
-  .project:is(:hover, :focus-within) a, .archive a:is(:hover, :focus-visible) :global(svg) {
-    color: var(--accent);
-  }
-  .cover { overflow: hidden; }
-  .cover img {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cover img { transition: transform 450ms cubic-bezier(.22,.68,.24,1); }
-    .project:is(:hover, :focus-within) img { transform: scale(1.03); }
-  }
-  .archive { border: 0; padding-top: 0; }
-  .archive h2 { margin-bottom: 1.25rem; }
+  .archive h2 { margin-bottom: 0.5rem; }
   li { border-bottom: 1px solid var(--rule); }
   .archive a {
     grid-template-columns: var(--copy-width) 1fr auto;
     align-items: center;
-    padding-block: 1.6rem;
+    padding-block: clamp(1.25rem, 2vw, 2.25rem);
   }
-  .archive p { color: var(--muted); padding-right: 1rem; }
-  h3, .bio p:first-of-type {
-    font-size: clamp(1.75rem, 2.8vw, 3.25rem);
-    letter-spacing: -0.035em;
-    font-weight: 480;
-    line-height: 1.12;
-  }
+  .archive p { max-width: none; padding-right: 1rem; }
+  .archive a:not(:hover, :focus-visible) :global(svg) { color: var(--secondary); }
   .bio { padding-right: var(--gap); }
-  .bio p:first-of-type { max-width: 11.5em; margin-block: 1.5rem; }
-  #about img { width: 100%; }
+  .bio .title { margin-block: 0.5rem clamp(1.25rem, 2vw, 2.25rem); text-wrap: balance; }
+  #about img {
+    width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    filter: grayscale(1);
+  }
 
   @media (max-width: 48rem) {
-    .project { padding-block: 2rem; }
-    .story, .bio { padding-right: 0; }
-    .story p, .bio p + p { max-width: 26em; font-size: 1.125rem; text-wrap: pretty; }
-    .story a { padding-top: 1.25rem; }
+    .bio { padding-right: 0; }
+    #about img { aspect-ratio: 6 / 5; }
     .archive a { grid-template-columns: 1fr auto; row-gap: 0.4rem; }
     .archive p { grid-row: 2; padding-right: 0; }
-    .bio p:first-of-type { max-width: 17em; }
   }
 </style>
